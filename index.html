@@ -1,0 +1,398 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Meeting Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+}
+
+body{
+font-family:'Inter',sans-serif;
+background:#081120;
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+padding:40px;
+overflow-x:hidden;
+color:white;
+}
+
+/* Background blur */
+
+.blur1,
+.blur2{
+position:fixed;
+border-radius:50%;
+filter:blur(120px);
+z-index:-1;
+opacity:0.35;
+}
+
+.blur1{
+width:320px;
+height:320px;
+background:#2563eb;
+top:-120px;
+left:-120px;
+}
+
+.blur2{
+width:350px;
+height:350px;
+background:#06b6d4;
+bottom:-120px;
+right:-120px;
+}
+
+.container{
+
+width:65%;
+
+background:#0f1b2d;
+
+border:1px solid #1f314d;
+
+border-radius:28px;
+
+padding:45px;
+
+box-shadow:
+0 10px 40px rgba(0,0,0,0.35);
+
+}
+
+.title{
+
+font-size:42px;
+font-weight:700;
+
+margin-bottom:12px;
+
+background:linear-gradient(
+to right,
+#60a5fa,
+#38bdf8,
+#06b6d4
+);
+
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+
+.subtitle{
+color:#94a3b8;
+margin-bottom:35px;
+font-size:16px;
+}
+
+.top-buttons{
+display:flex;
+gap:15px;
+margin-bottom:25px;
+}
+
+.history-btn{
+text-decoration:none;
+padding:14px 22px;
+background:#132238;
+border:1px solid #1f314d;
+color:white;
+border-radius:14px;
+font-size:14px;
+font-weight:600;
+transition:0.3s;
+}
+
+.history-btn:hover{
+background:#1a2b44;
+}
+
+.upload-box{
+
+background:#101a2c;
+
+border:2px dashed #28415f;
+
+padding:35px;
+
+border-radius:22px;
+
+text-align:center;
+
+margin-bottom:25px;
+}
+
+.upload-box input{
+margin-top:15px;
+color:white;
+}
+
+.process-btn{
+
+width:100%;
+
+padding:18px;
+
+border:none;
+
+border-radius:18px;
+
+font-size:16px;
+font-weight:600;
+
+cursor:pointer;
+
+color:white;
+
+background:linear-gradient(
+135deg,
+#2563eb,
+#06b6d4
+);
+
+transition:0.3s;
+}
+
+.process-btn:hover{
+transform:translateY(-2px);
+box-shadow:0 10px 25px rgba(37,99,235,0.35);
+}
+
+.result-card{
+
+margin-top:30px;
+
+background:#101a2c;
+
+border:1px solid #1f314d;
+
+border-radius:24px;
+
+padding:30px;
+}
+
+.section-title{
+font-size:24px;
+font-weight:700;
+color:#38bdf8;
+margin-bottom:18px;
+}
+
+pre{
+white-space:pre-wrap;
+line-height:1.8;
+font-size:15px;
+color:#dbeafe;
+font-family:'Inter',sans-serif;
+}
+
+@media(max-width:900px){
+
+.container{
+width:100%;
+padding:25px;
+}
+
+.title{
+font-size:32px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="blur1"></div>
+<div class="blur2"></div>
+
+<div class="container">
+
+<div class="title">
+🎙️ AI Meeting Intelligence
+</div>
+
+<div class="subtitle">
+Upload meeting audio/video and generate smart transcripts, summaries, and action items 🚀
+</div>
+
+<div class="top-buttons">
+
+<a href="/history" class="history-btn">
+📚 Meeting History
+</a>
+
+</div>
+
+<div class="upload-box">
+
+<h3>📂 Upload Audio / Video</h3>
+
+<br>
+
+<input
+type="file"
+id="audioFile"
+accept=".mp3,.wav,.mp4"
+>
+
+</div>
+
+<button
+class="process-btn"
+onclick="uploadAudio()">
+⚡ Process Meeting
+</button>
+
+<div
+class="result-card"
+id="result"
+>
+
+<div class="section-title">
+Results
+</div>
+
+<pre>
+Transcript, summary, and action items will appear here...
+</pre>
+
+</div>
+
+</div>
+
+<script>
+
+async function uploadAudio(){
+
+const fileInput =
+document.getElementById("audioFile");
+
+const resultDiv =
+document.getElementById("result");
+
+if(fileInput.files.length === 0){
+
+resultDiv.innerHTML = `
+<div class="section-title">
+Error
+</div>
+
+<pre>
+Please upload audio/video file
+</pre>
+`;
+
+return;
+}
+
+const formData = new FormData();
+
+formData.append(
+"audio",
+fileInput.files[0]
+);
+
+resultDiv.innerHTML = `
+<div class="section-title">
+AI Processing...
+</div>
+
+<pre>
+Uploading file...
+Converting speech to text...
+Generating meeting summary...
+Extracting action items...
+</pre>
+`;
+
+try{
+
+const response = await fetch(
+"/process-audio",
+{
+method:"POST",
+body:formData
+}
+);
+
+const data = await response.json();
+
+if(data.success){
+
+resultDiv.innerHTML = `
+
+<div class="section-title">
+📝 Transcript
+</div>
+
+<pre>${data.transcript}</pre>
+
+<br>
+
+<div class="section-title">
+🧠 Meeting Summary
+</div>
+
+<pre>${data.summary}</pre>
+
+<br>
+
+<div class="section-title">
+✅ Action Items
+</div>
+
+<pre>${data.action_items}</pre>
+
+`;
+
+}else{
+
+resultDiv.innerHTML = `
+<div class="section-title">
+Error
+</div>
+
+<pre>${data.error}</pre>
+`;
+
+}
+
+}catch(error){
+
+resultDiv.innerHTML = `
+<div class="section-title">
+Server Error
+</div>
+
+<pre>
+Something went wrong.
+</pre>
+`;
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
